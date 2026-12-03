@@ -96,10 +96,6 @@
             <input id="photoUpload" type="file" accept="image/*" multiple aria-label="Upload photo references">
             <p class="status" id="photoStatus">No photos selected.</p>
           </div>
-          <div class="field">
-            <label for="remarks">Remarks <span class="hint" style="display:inline">(optional)</span></label>
-            <textarea id="remarks" style="min-height:4.5rem" placeholder="Anything else your Santa should know"></textarea>
-          </div>
         </fieldset>
         <hr class="divider">
         <button type="button" class="backbtn" id="backBtn">← Back to your details</button>
@@ -209,7 +205,7 @@
     const selectedPhotos = [...$("photoUpload").files];
     const payload = {
       name: nameEl.value.trim(), email: $("email").value.trim(),
-      remarks: $("remarks").value.trim(), wishlist: $("wishlist").value.trim(),
+      wishlist: $("wishlist").value.trim(),
       whereBuy: $("whereBuy").value.trim(),
       images: [],
       uploadedPhotos: [],
