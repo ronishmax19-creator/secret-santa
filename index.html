@@ -53,8 +53,6 @@
   <div class="string"></div>
   <main class="tag">
     <div class="hole"></div>
-    <h1>Secret Santa wishlist</h1>
-    <p class="lead">Tell your Santa what you like. Once you submit, your answers go straight to their inbox, and you will get your match’s answers as soon as they fill this in too.</p>
     <p class="error" id="error" hidden></p>
     <p class="status" id="loadStatus">Loading names…</p>
 
@@ -67,14 +65,14 @@
             <select id="name" required><option value="">Choose your name</option></select>
           </div>
           <div class="field" id="emailField">
-            <label for="email">Your email<span class="hint">This is where your match’s wishlist will be sent.</span></label>
+            <label for="email">Your email<span class="hint">This is where your giftee's wishlist will be sent.</span></label>
             <input id="email" type="email" autocomplete="email" required>
           </div>
         </fieldset>
         <fieldset>
-          <p class="draw-note">Pick the person whose name you drew. They will receive nothing from this form, and nobody can see who drew who.</p>
+          <p class="draw-note">Choose the person you drew and will be giving your gift to.</p>
           <div class="field">
-            <label for="drew">Who did you get?</label>
+            <label for="drew">Who is your giftee?</label>
             <select id="drew" required><option value="">Choose the person you drew</option></select>
           </div>
         </fieldset>
@@ -85,21 +83,22 @@
         <p class="step-indicator">STEP 2 OF 2 · YOUR WISHLIST</p>
         <fieldset>
           <div class="field">
-            <label for="wishlist">Wishlist<span class="hint">Things you would love, colours, brands, things to avoid.</span></label>
+            <label for="wishlist">Wishlist<span class="hint">Tell us what you want (brands, colours, sizes, and other details).</span></label>
             <textarea id="wishlist" required></textarea>
           </div>
           <div class="field">
-            <span class="label">Photo links for your wishlist<span class="hint">Paste image links (starting with https://). Optional.</span></span>
-            <div class="links" id="links">
-              <input type="url" class="imglink" placeholder="https://…" aria-label="Photo link 1">
-              <input type="url" class="imglink" placeholder="https://…" aria-label="Photo link 2">
-              <input type="url" class="imglink" placeholder="https://…" aria-label="Photo link 3">
-            </div>
-            <button type="button" class="linkbtn" id="addLink">Add another link</button>
+            <label for="whereBuy">Where can your Santa buy it? <span class="hint" style="display:inline">(Optional)</span></label>
+            <textarea id="whereBuy" style="min-height:4.5rem" placeholder="Stores, websites, malls, or shops"></textarea>
+          </div>
+          <div class="field">
+            <label for="photoUpload">Photo reference <span class="hint" style="display:inline">(Optional)</span></label>
+            <span class="hint">Upload photos directly from your phone or device. Up to 4 images, 2 MB each.</span>
+            <input id="photoUpload" type="file" accept="image/*" multiple aria-label="Upload photo references">
+            <p class="status" id="photoStatus">No photos selected.</p>
           </div>
           <div class="field">
             <label for="remarks">Remarks <span class="hint" style="display:inline">(optional)</span></label>
-            <textarea id="remarks" style="min-height:4.5rem" placeholder="Size, colour, brand, anything else your Santa should know"></textarea>
+            <textarea id="remarks" style="min-height:4.5rem" placeholder="Anything else your Santa should know"></textarea>
           </div>
         </fieldset>
         <hr class="divider">
@@ -111,7 +110,7 @@
     <section id="done" hidden>
       <h2>Wishlist sent</h2>
       <p id="doneMsg"></p>
-      <p class="status">You can close this page. If you made a mistake, open the link again and submit with the same name to update your answers.</p>
+      <p class="status">Stay tuned to your email for your giftee's wishlist!</p>
     </section>
   </main>
 </div>
@@ -173,38 +172,62 @@
   });
   $("backBtn").addEventListener("click", () => showStep(1));
 
-  $("addLink").addEventListener("click", () => {
-    const box = $("links");
-    const count = box.querySelectorAll("input").length;
-    if (count >= 6) { $("addLink").hidden = true; return; }
-    const i = document.createElement("input");
-    i.type = "url"; i.className = "imglink"; i.placeholder = "https://…";
-    i.setAttribute("aria-label", "Photo link " + (count + 1));
-    box.appendChild(i); i.focus();
-    if (count + 1 >= 6) $("addLink").hidden = true;
+  $("photoUpload").addEventListener("change", () => {
+    const files = [...$("photoUpload").files];
+    const maxFiles = 4, maxEach = 2 * 1024 * 1024;
+    if (files.length > maxFiles) {
+      $("photoUpload").value = "";
+      $("photoStatus").textContent = "Please choose no more than 4 photos.";
+      return;
+    }
+    const oversized = files.find((f) => f.size > maxEach);
+    if (oversized) {
+      $("photoUpload").value = "";
+      $("photoStatus").textContent = "Each photo must be 2 MB or smaller.";
+      return;
+    }
+    $("photoStatus").textContent = files.length
+      ? files.map((f) => f.name).join(" · ")
+      : "No photos selected.";
   });
+
+  function fileToPayload(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        resolve({ name: file.name, mimeType: file.type || "image/jpeg", dataBase64: dataUrl.split(",")[1] || "" });
+      };
+      reader.onerror = () => reject(new Error("Could not read one of the selected photos."));
+      reader.readAsDataURL(file);
+    });
+  }
 
   $("form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     clearError();
+    const selectedPhotos = [...$("photoUpload").files];
     const payload = {
       name: nameEl.value.trim(), email: $("email").value.trim(),
       remarks: $("remarks").value.trim(), wishlist: $("wishlist").value.trim(),
-      images: [...document.querySelectorAll(".imglink")].map((i) => i.value.trim()).filter(Boolean),
+      whereBuy: $("whereBuy").value.trim(),
+      images: [],
+      uploadedPhotos: [],
       drew: drewEl.value
     };
     if (!payload.wishlist) return showError("Write at least a few things for your wishlist.");
-    const badLink = payload.images.find((u) => !/^https?:\/\/\S+$/i.test(u));
-    if (badLink) return showError("Photo links must start with http:// or https://.");
+    if (selectedPhotos.length > 4) return showError("Choose no more than 4 photo references.");
+    if (selectedPhotos.some((f) => f.size > 2 * 1024 * 1024)) return showError("Each photo must be 2 MB or smaller.");
 
     const btn = $("submitBtn");
     btn.disabled = true; btn.textContent = "Sending…";
     try {
+      payload.uploadedPhotos = await Promise.all(selectedPhotos.map(fileToPayload));
       const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Something went wrong.");
       $("form").hidden = true;
-      $("doneMsg").textContent = data.message || "Your wishlist is on its way to your Santa.";
+      $("doneMsg").textContent = data.message || "Your wishlist has been sent to your Secret Santa.";
       $("done").hidden = false;
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
