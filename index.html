@@ -9,43 +9,156 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
   :root {
-    --spruce: #12342a; --spruce-deep: #0c241c; --paper: #fbf9f4;
-    --ink: #1d2a25; --muted: #5b6b64; --berry: #b3262e;
-    --berry-dark: #8f1c23; --gold: #d9a441; --line: #d9d5c9; --error: #a3151c;
+    --ink: #ffffff;
+    --muted: rgba(255,255,255,0.74);
+    --berry: #d6333c;
+    --berry-dark: #b3262e;
+    --gold: #e8b64f;
+    --glass: rgba(255,255,255,0.13);
+    --glass-strong: rgba(255,255,255,0.20);
+    --glass-border: rgba(255,255,255,0.34);
+    --error-bg: rgba(214,51,60,0.38);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; min-height: 100vh; background: var(--spruce); background-image: radial-gradient(circle at 20% 0%, #1b4a3c 0, transparent 55%); color: var(--ink); font-family: "Figtree", system-ui, sans-serif; font-size: 1rem; line-height: 1.5; padding: 2.5rem 1rem 4rem; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: #0d2b22;
+    color: var(--ink);
+    font-family: "Figtree", system-ui, sans-serif;
+    font-size: 1rem; line-height: 1.5;
+    padding: 2.5rem 1rem 4rem;
+  }
+  /* colourful blurred light blobs behind the glass */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(40rem 40rem at 90% 5%, rgba(214,51,60,0.75), transparent 60%),
+      radial-gradient(36rem 36rem at 5% 95%, rgba(232,182,79,0.55), transparent 60%),
+      radial-gradient(34rem 34rem at 15% 10%, rgba(38,128,98,0.85), transparent 60%),
+      radial-gradient(30rem 30rem at 85% 90%, rgba(26,92,124,0.65), transparent 60%),
+      #0d2b22;
+  }
   .wrap { max-width: 34rem; margin: 0 auto; }
-  .string { width: 2px; height: 3.5rem; background: var(--gold); margin: 0 auto -0.2rem; position: relative; z-index: 2; }
-  .tag { position: relative; background: var(--paper); border-radius: 0.4rem; padding: 3.2rem 1.6rem 2rem; clip-path: polygon(0 2.4rem, 2.4rem 0, calc(100% - 2.4rem) 0, 100% 2.4rem, 100% 100%, 0 100%); }
-  .hole { position: absolute; top: 0.9rem; left: 50%; transform: translateX(-50%); width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--spruce-deep); box-shadow: 0 0 0 3px var(--gold); }
-  h1 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 2.1rem; line-height: 1.15; margin: 0 0 0.6rem; color: var(--berry); }
+
+  .string { width: 2px; height: 3.2rem; background: linear-gradient(var(--gold), rgba(232,182,79,0.5)); margin: 0 auto -0.2rem; position: relative; z-index: 2; }
+
+  /* the glass card */
+  .tag {
+    position: relative;
+    background: linear-gradient(160deg, rgba(255,255,255,0.20), rgba(255,255,255,0.08));
+    border: 1px solid var(--glass-border);
+    border-radius: 1.75rem;
+    padding: 3.2rem 1.6rem 2rem;
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow:
+      0 20px 50px rgba(0,0,0,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.55),
+      inset 0 -1px 0 rgba(255,255,255,0.10);
+  }
+  .hole {
+    position: absolute; top: 0.95rem; left: 50%; transform: translateX(-50%);
+    width: 1.1rem; height: 1.1rem; border-radius: 50%;
+    background: rgba(0,0,0,0.35);
+    box-shadow: 0 0 0 3px var(--gold), inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  h1 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 2.1rem; line-height: 1.15; margin: 0 0 0.6rem; }
   .lead { margin: 0 0 1.2rem; color: var(--muted); max-width: 30rem; }
-  .step-indicator { color: var(--muted); font-size: .88rem; font-weight: 600; margin: 0 0 1.1rem; }
+  .step-indicator { color: var(--gold); font-size: .85rem; font-weight: 600; letter-spacing: .04em; margin: 0 0 1.1rem; }
+
   fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; }
   .field { margin-bottom: 1.15rem; }
   label, .label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.95rem; }
   .hint { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-top: 0.1rem; }
-  input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 0.35rem; padding: 0.65rem 0.75rem; }
+
+  input, select, textarea {
+    width: 100%; font: inherit; color: var(--ink);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 0.9rem;
+    padding: 0.7rem 0.9rem;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  select option { color: #1d2a25; background: #fff; }
   textarea { min-height: 7rem; resize: vertical; }
-  ::placeholder { color: #8f9a95; opacity: 1; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-color: var(--berry); }
+  ::placeholder { color: rgba(255,255,255,0.55); opacity: 1; }
+  input::file-selector-button {
+    font: inherit; font-weight: 600; color: #fff; cursor: pointer;
+    background: var(--glass-strong); border: 1px solid var(--glass-border);
+    border-radius: 0.6rem; padding: 0.35rem 0.8rem; margin-right: 0.75rem;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--gold); outline-offset: 2px;
+  }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   @media (max-width: 30rem) { .row { grid-template-columns: 1fr; } }
+
   .links input { margin-bottom: 0.5rem; }
-  .linkbtn { background: none; border: 0; padding: 0; color: var(--berry); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
-  .divider { border: 0; border-top: 1.5px dashed var(--line); margin: 1.6rem 0; }
-  .draw-note { background: #f3ecd9; border-left: 4px solid var(--gold); padding: 0.7rem 0.9rem; border-radius: 0.25rem; font-size: 0.9rem; margin-bottom: 1rem; }
-  .submit, .navbtn { width: 100%; background: var(--berry); color: #fff; border: 0; font: inherit; font-weight: 600; font-size: 1.05rem; padding: 0.85rem 1rem; border-radius: 0.35rem; cursor: pointer; }
-  .submit:hover, .navbtn:hover { background: var(--berry-dark); }
-  .submit[disabled], .navbtn[disabled] { opacity: 0.6; cursor: progress; }
-  .backbtn { width: 100%; background: transparent; color: var(--berry); border: 1.5px solid var(--berry); font: inherit; font-weight: 600; padding: 0.75rem 1rem; border-radius: 0.35rem; cursor: pointer; margin-bottom: .75rem; }
-  .error { color: var(--error); font-weight: 500; margin: 0 0 1rem; background: #fbe9ea; padding: 0.6rem 0.8rem; border-radius: 0.3rem; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--gold); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  .divider { border: 0; border-top: 1px solid var(--glass-border); margin: 1.6rem 0; }
+
+  .draw-note {
+    background: rgba(232,182,79,0.16);
+    border: 1px solid rgba(232,182,79,0.45);
+    padding: 0.7rem 0.9rem; border-radius: 0.9rem;
+    font-size: 0.9rem; margin-bottom: 1rem;
+  }
+
+  .submit, .navbtn {
+    width: 100%; color: #fff; border: 1px solid rgba(255,255,255,0.4);
+    font: inherit; font-weight: 600; font-size: 1.05rem;
+    padding: 0.9rem 1rem; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(180deg, rgba(240,90,98,0.95), rgba(179,38,46,0.95));
+    box-shadow: 0 8px 22px rgba(179,38,46,0.45), inset 0 1px 0 rgba(255,255,255,0.55);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .submit:hover, .navbtn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(179,38,46,0.55), inset 0 1px 0 rgba(255,255,255,0.55); }
+  .submit[disabled], .navbtn[disabled] { opacity: 0.6; cursor: progress; transform: none; }
+  .backbtn {
+    width: 100%; color: #fff; font: inherit; font-weight: 600;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    padding: 0.8rem 1rem; border-radius: 999px; cursor: pointer; margin-bottom: .75rem;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .backbtn:hover { background: var(--glass-strong); }
+
+  .error {
+    color: #fff; font-weight: 500; margin: 0 0 1rem;
+    background: var(--error-bg); border: 1px solid rgba(255,140,146,0.6);
+    padding: 0.6rem 0.9rem; border-radius: 0.9rem;
+  }
   .error[hidden], #form[hidden], #done[hidden], .page-step[hidden] { display: none; }
-  #done h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 1.7rem; margin: 0 0 0.6rem; color: var(--berry); }
-  #done p { margin: 0 0 0.8rem; }
+
+  #done h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 1.8rem; margin: 0 0 0.6rem; }
+  #done p { margin: 0 0 1rem; }
   .status { color: var(--muted); font-size: 0.9rem; }
+
+  /* family photo on the last page */
+  .photo-frame {
+    margin: 1.2rem 0 0.2rem;
+    padding: 0.5rem;
+    border-radius: 1.4rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
+  }
+  .photo-frame img {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 3 / 2; object-fit: cover;
+    border-radius: 1rem;
+  }
+
+  /* fallback if the browser cannot blur */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .tag { background: rgba(18,52,42,0.92); }
+    input, select, textarea { background: rgba(255,255,255,0.16); }
+  }
 </style>
 </head>
 <body>
@@ -106,6 +219,9 @@
     <section id="done" hidden>
       <h2>Wishlist sent</h2>
       <p id="doneMsg"></p>
+      <div class="photo-frame">
+        <img src="family.jpg" alt="The whole family in matching Christmas pyjamas and Santa hats in front of the Christmas tree" width="960" height="640">
+      </div>
     </section>
   </main>
 </div>
