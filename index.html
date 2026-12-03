@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa wishlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --spruce: #12342a;
+    --spruce-deep: #0c241c;
+    --paper: #fbf9f4;
+    --ink: #1d2a25;
+    --muted: #5b6b64;
+    --berry: #b3262e;
+    --berry-dark: #8f1c23;
+    --gold: #d9a441;
+    --line: #d9d5c9;
+    --error: #a3151c;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--spruce);
+    background-image: radial-gradient(circle at 20% 0%, #1b4a3c 0, transparent 55%);
+    color: var(--ink);
+    font-family: "Figtree", system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    padding: 2.5rem 1rem 4rem;
+  }
+  .wrap { max-width: 34rem; margin: 0 auto; }
+
+  /* gift tag */
+  .string {
+    width: 2px; height: 3.5rem; background: var(--gold);
+    margin: 0 auto -0.2rem; position: relative; z-index: 2;
+  }
+  .tag {
+    position: relative;
+    background: var(--paper);
+    border-radius: 0.4rem;
+    padding: 3.2rem 1.6rem 2rem;
+    clip-path: polygon(0 2.4rem, 2.4rem 0, calc(100% - 2.4rem) 0, 100% 2.4rem, 100% 100%, 0 100%);
+  }
+  .hole {
+    position: absolute; top: 0.9rem; left: 50%; transform: translateX(-50%);
+    width: 1.1rem; height: 1.1rem; border-radius: 50%;
+    background: var(--spruce-deep);
+    box-shadow: 0 0 0 3px var(--gold);
+  }
+  h1 {
+    font-family: "Young Serif", Georgia, serif;
+    font-weight: 400;
+    font-size: 2.1rem;
+    line-height: 1.15;
+    margin: 0 0 0.6rem;
+    color: var(--berry);
+  }
+  .lead { margin: 0 0 1.8rem; color: var(--muted); max-width: 30rem; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; }
+  .field { margin-bottom: 1.15rem; }
+  label, .label {
+    display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.95rem;
+  }
+  .hint { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-top: 0.1rem; }
+  input, select, textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 0.35rem;
+    padding: 0.65rem 0.75rem;
+  }
+  textarea { min-height: 7rem; resize: vertical; }
+  ::placeholder { color: #8f9a95; opacity: 1; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--gold); outline-offset: 2px; border-color: var(--berry);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 30rem) { .row { grid-template-columns: 1fr; } }
+
+  .links input { margin-bottom: 0.5rem; }
+  .linkbtn {
+    background: none; border: 0; padding: 0; color: var(--berry);
+    font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline;
+  }
+
+  .divider { border: 0; border-top: 1.5px dashed var(--line); margin: 1.6rem 0; }
+
+  .draw-note {
+    background: #f3ecd9; border-left: 4px solid var(--gold);
+    padding: 0.7rem 0.9rem; border-radius: 0.25rem;
+    font-size: 0.9rem; margin-bottom: 1rem;
+  }
+
+  .submit {
+    width: 100%; background: var(--berry); color: #fff; border: 0;
+    font: inherit; font-weight: 600; font-size: 1.05rem;
+    padding: 0.85rem 1rem; border-radius: 0.35rem; cursor: pointer;
+  }
+  .submit:hover { background: var(--berry-dark); }
+  .submit[disabled] { opacity: 0.6; cursor: progress; }
+
+  .error {
+    color: var(--error); font-weight: 500; margin: 0 0 1rem;
+    background: #fbe9ea; padding: 0.6rem 0.8rem; border-radius: 0.3rem;
+  }
+  .error[hidden], #form[hidden], #done[hidden] { display: none; }
+
+  #done h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 1.7rem; margin: 0 0 0.6rem; color: var(--berry); }
+  #done p { margin: 0 0 0.8rem; }
+  .status { color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="string"></div>
+  <main class="tag">
+    <div class="hole"></div>
+    <h1>Secret Santa wishlist</h1>
+    <p class="lead">Tell your Santa what you like. Once you submit, your answers go straight to their inbox, and you will get your match’s answers as soon as they fill this in too.</p>
+
+    <p class="error" id="error" hidden></p>
+    <p class="status" id="loadStatus">Loading names…</p>
+
+    <form id="form" novalidate hidden>
+      <fieldset>
+        <div class="field">
+          <label for="name">Your name</label>
+          <select id="name" required><option value="">Choose your name</option></select>
+        </div>
+        <div class="field" id="emailField">
+          <label for="email">Your email<span class="hint">This is where your match’s wishlist will be sent.</span></label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <div class="field">
+          <label for="wishlist">Wishlist<span class="hint">Things you would love, colours, brands, things to avoid.</span></label>
+          <textarea id="wishlist" required></textarea>
+        </div>
+        <div class="field">
+          <span class="label">Photo links for your wishlist<span class="hint">Paste image links (starting with https://). Optional.</span></span>
+          <div class="links" id="links">
+            <input type="url" class="imglink" placeholder="https://…" aria-label="Photo link 1">
+            <input type="url" class="imglink" placeholder="https://…" aria-label="Photo link 2">
+            <input type="url" class="imglink" placeholder="https://…" aria-label="Photo link 3">
+          </div>
+          <button type="button" class="linkbtn" id="addLink">Add another link</button>
+        </div>
+        <div class="field">
+          <label for="remarks">Remarks <span class="hint" style="display:inline">(optional)</span></label>
+          <textarea id="remarks" style="min-height:4.5rem" placeholder="Size, colour, brand, anything else your Santa should know"></textarea>
+        </div>
+      </fieldset>
+
+      <hr class="divider">
+
+      <fieldset>
+        <p class="draw-note">Pick the person whose name you drew. They will receive nothing from this form, and nobody can see who drew who.</p>
+        <div class="field">
+          <label for="drew">Who did you get?</label>
+          <select id="drew" required><option value="">Choose the person you drew</option></select>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="submit" id="submitBtn">Send my wishlist</button>
+    </form>
+
+    <section id="done" hidden>
+      <h2>Wishlist sent</h2>
+      <p id="doneMsg"></p>
+      <p class="status">You can close this page. If you made a mistake, open the link again and submit with the same name to update your answers.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+  // 1) After deploying the Apps Script web app, paste its URL here.
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwFi4ZeNnctFuCJWptloD-P2lCEJ05VJ5SJ1Tly2nqmYHFO-iufS6dqghaFrJV4zggSbw/exec";
+  const $ = (id) => document.getElementById(id);
+  const nameEl = $("name"), drewEl = $("drew"), errEl = $("error");
+  let allNames = [];
+
+  function showError(msg) { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "center" }); }
+  function clearError() { errEl.hidden = true; }
+
+  function fillSelect(sel, names, placeholder, keep) {
+    sel.innerHTML = "";
+    const first = document.createElement("option");
+    first.value = ""; first.textContent = placeholder;
+    sel.appendChild(first);
+    names.forEach((n) => {
+      const o = document.createElement("option");
+      o.value = n; o.textContent = n;
+      sel.appendChild(o);
+    });
+    if (keep && names.includes(keep)) sel.value = keep;
+  }
+
+  function refreshDrawList() {
+    const me = nameEl.value;
+    fillSelect(drewEl, allNames.filter((n) => n !== me), "Choose the person you drew", drewEl.value);
+  }
+
+  async function loadNames() {
+    try {
+      const res = await fetch(APPS_SCRIPT_URL + "?action=names");
+      const data = await res.json();
+      allNames = data.names || [];
+      if (!allNames.length) throw new Error("empty");
+      fillSelect(nameEl, allNames, "Choose your name");
+      refreshDrawList();
+      $("loadStatus").hidden = true;
+      $("form").hidden = false;
+    } catch (e) {
+      $("loadStatus").hidden = true;
+      showError("Could not load the list of names. Refresh the page, or tell the organiser if it keeps happening.");
+    }
+  }
+  nameEl.addEventListener("change", refreshDrawList);
+
+  $("addLink").addEventListener("click", () => {
+    const box = $("links");
+    const count = box.querySelectorAll("input").length;
+    if (count >= 6) { $("addLink").hidden = true; return; }
+    const i = document.createElement("input");
+    i.type = "url"; i.className = "imglink"; i.placeholder = "https://…";
+    i.setAttribute("aria-label", "Photo link " + (count + 1));
+    box.appendChild(i); i.focus();
+    if (count + 1 >= 6) $("addLink").hidden = true;
+  });
+
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    clearError();
+
+    const payload = {
+      name: nameEl.value.trim(),
+      email: $("email").value.trim(),
+      remarks: $("remarks").value.trim(),
+      wishlist: $("wishlist").value.trim(),
+      images: [...document.querySelectorAll(".imglink")].map((i) => i.value.trim()).filter(Boolean),
+      drew: drewEl.value
+    };
+
+    if (!payload.name) return showError("Choose your name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showError("Enter a valid email address.");
+    if (!payload.wishlist) return showError("Write at least a few things for your wishlist.");
+    if (!payload.drew) return showError("Choose the person you drew.");
+    if (payload.drew === payload.name) return showError("You cannot draw yourself.");
+    const badLink = payload.images.find((u) => !/^https?:\/\/\S+$/i.test(u));
+    if (badLink) return showError("Photo links must start with http:// or https://.");
+
+    const btn = $("submitBtn");
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      // text/plain avoids a CORS preflight, which Apps Script cannot answer.
+      const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Something went wrong.");
+      $("form").hidden = true;
+      $("doneMsg").textContent = data.message || "Your wishlist is on its way to your Santa.";
+      $("done").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      showError(e.message || "Could not send. Check your connection and try again.");
+      btn.disabled = false; btn.textContent = "Send my wishlist";
+    }
+  });
+
+  loadNames();
+</script>
+</body>
+</html>
